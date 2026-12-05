@@ -1,14 +1,30 @@
+"""Move a tiled window between workspaces or along a scrolling layout."""
 import json, subprocess, sys, re, time
-source,target,workspace=sys.argv[1:]
-assert all(re.fullmatch(r'0x[0-9a-fA-F]+', a) for a in (source,target))
-def query():
-    return sorted([w for w in json.loads(subprocess.check_output(['hyprctl','-j','clients'])) if str(w['workspace']['id'])==workspace and w['mapped'] and not w['hidden'] and not w['floating']],key=lambda w:(w['at'][0],w['at'][1]))
+
+def query(workspace):
+    return sorted([w for w in json.loads(subprocess.check_output(['hyprctl','-j','clients'],timeout=3)) if w['workspace']['id']==workspace and w['mapped'] and not w['hidden'] and not w['floating']],key=lambda w:(w['at'][0],w['at'][1]))
+
 def dispatch(expr):
-    subprocess.run(['hyprctl','dispatch',expr],check=True,capture_output=True)
-rows=query(); ids=[w['address'] for w in rows]
-if source not in ids or target not in ids: sys.exit(1)
-start,end=ids.index(source),ids.index(target)
-dispatch(f'hl.dsp.focus({{window = "address:{source}"}})')
-for _ in range(abs(end-start)):
-    dispatch('hl.dsp.window.swap({ direction = "'+('r' if end>start else 'l')+'" })')
-    time.sleep(.12)
+    result=subprocess.check_output(['hyprctl','dispatch',expr],timeout=3,text=True).strip()
+    if result!='ok': raise RuntimeError(result)
+
+def move(source,target,origin,dest):
+    if not re.fullmatch(r'0x[0-9a-fA-F]+',source) or (target and not re.fullmatch(r'0x[0-9a-fA-F]+',target)) or min(origin,dest)<=0:
+        raise ValueError('invalid window or workspace')
+    ids=[w['address'] for w in query(origin)]
+    if source not in ids: raise ValueError('source moved')
+    if target and target not in [w['address'] for w in query(dest)]: raise ValueError('target moved')
+    if origin!=dest:
+        dispatch(f'hl.dsp.window.move({{workspace = "{dest}", window = "address:{source}"}})')
+        time.sleep(.2)
+    if not target: return
+    ids=[w['address'] for w in query(dest)]
+    start,end=ids.index(source),ids.index(target)
+    dispatch(f'hl.dsp.focus({{window = "address:{source}"}})')
+    for _ in range(abs(end-start)):
+        dispatch('hl.dsp.window.swap({ direction = "'+('r' if end>start else 'l')+'" })')
+        time.sleep(.15)
+
+if __name__=='__main__':
+    source,target,origin,dest=sys.argv[1:]
+    move(source,target,int(origin),int(dest))
