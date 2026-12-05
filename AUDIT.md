@@ -13,3 +13,9 @@
 - Verify ordering and destination after each compositor swap under concurrent window changes.
 - Marketplace submission requires public repo, root README/license/manifest, unique ID and fresh exact-commit security/compatibility scan and maintainer approval. See https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md.
 - No public release until these gates are met.
+
+## Further evidence
+- Latest history rechecked for credential-like strings, private paths and URLs; matches limited to public marketplace documentation. Author metadata uses GitHub noreply address. Preview cropped to the widget only, with no window titles or desktop contents.
+- Live post-optimization 30-second sample (six 5-second windows): whole-shell mean CPU 1.6%, peak 6.8%, PSS 224.2 MiB. Earlier 10-second baseline 0.5% CPU, 243.5 MiB PSS; optimized 1.1%, 218.1 MiB. Different process lifetimes and workload prevent causal CPU/RAM claims.
+- GPU utilization counters unavailable on this virtual GPU. Only one monitor attached; multi-monitor remains unverified.
+- Manifest version 1.0.0 prepared, changelog and preview added. Not a published release.

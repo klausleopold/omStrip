@@ -1,9 +1,19 @@
 # omStrip
+
+![omStrip workspace strip](preview.png)
 Compact Omarchy bar navigator replacing the built-in workspace widget. Workspace numbers and tiled and floating application icons are grouped by workspace, in left-to-right spatial order (top-to-bottom for equal x positions). The active workspace is highlighted, the focused window underlined, and other workspaces dimmed.
 
 Click a number to switch workspaces; click an icon to focus its window even on another workspace. Window drag-and-drop is intentionally not supported; the native bar handles widget dragging. Scroll over the strip to switch workspaces. Tab into the strip, use arrows to select, Enter/Space to activate, Shift+arrows to move, Escape to leave.
 
-Install by copying manifest.json, BarWidget.qml, move.py and i18n into ~/.config/omarchy/plugins/klaus.omstrip. Validate with omarchy plugin validate, put the widget after omarchy.menu, and disable omarchy.workspaces. Restart the shell to load changed QML. The strip queries local Hyprland window geometry on Hyprland events, with a five-second fallback while visible; no network requests are made.
+## Installation
+
+```sh
+omarchy plugin add https://github.com/klausleopold/omStrip.git --enable
+omarchy bar move klaus.omstrip --after omarchy.menu
+omarchy plugin disable omarchy.workspaces
+```
+
+The stock workspace widget is disabled only by this explicit command. Restart the shell if updated QML is not loaded. The strip queries local Hyprland window geometry on Hyprland events, with a five-second fallback while visible; no network requests are made.
 
 All apps on the active workspace use original icon colors: focused 100%, others 75%. Other workspaces are tinted with the live bar foreground at 50%; hover restores original colors and full opacity.
 
