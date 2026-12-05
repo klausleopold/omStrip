@@ -9,7 +9,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "klaus.omstrip"
+  moduleName: "klausleopold.omstrip"
   readonly property var monitor: root.QsWindow.window ? Hyprland.monitorFor(root.QsWindow.window.screen) : Hyprland.focusedMonitor
   readonly property int activeWs: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
   property var windows: []

@@ -7,9 +7,11 @@ Click a number to switch workspaces; click an icon to focus its window even on a
 
 ## Installation
 
+Upgrading from 1.0.0: remove the old `klaus.omstrip` plugin before installing the renamed plugin.
+
 ```sh
 omarchy plugin add https://github.com/klausleopold/omStrip.git --enable
-omarchy bar move klaus.omstrip --after omarchy.menu
+omarchy bar move klausleopold.omstrip --after omarchy.menu
 omarchy plugin disable omarchy.workspaces
 ```
 
@@ -21,9 +23,9 @@ All apps on the active workspace use original icon colors: focused 100%, others 
 
 Tested on Omarchy 4.6.0rc3-1 / Hyprland 0.57.2. Requires the Omarchy Quickshell shell, hyprctl and Python 3. No network access or additional service is required. The plugin reads local client metadata, including window titles, and the Omarchy workspace mapping. It does not store or transmit them.
 
-Disable with `omarchy plugin disable klaus.omstrip` and restore the stock widget with `omarchy bar put omarchy.workspaces --after omarchy.menu`. Remove with `omarchy plugin remove klaus.omstrip`.
+Disable with `omarchy plugin disable klausleopold.omstrip` and restore the stock widget with `omarchy bar put omarchy.workspaces --after omarchy.menu`. Remove with `omarchy plugin remove klausleopold.omstrip`.
 
-The fallback geometry polling can be disabled with `omarchy bar set klaus.omstrip pollGeometry false --json`. Floating-window position updates without compositor events may then be delayed until the next event.
+The fallback geometry polling can be disabled with `omarchy bar set klausleopold.omstrip pollGeometry false --json`. Floating-window position updates without compositor events may then be delayed until the next event.
 
 ## Development
 

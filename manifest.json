@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "klaus.omstrip",
+  "id": "klausleopold.omstrip",
   "name": "omStrip",
-  "version": "1.0.0",
-  "author": "klaus",
+  "version": "1.0.1",
+  "author": "klausleopold",
   "description": "Window order in scrolling and floating layouts",
   "kinds": [
     "bar-widget"
