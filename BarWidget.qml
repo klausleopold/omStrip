@@ -182,8 +182,10 @@ BarWidget {
         Rectangle { anchors.right:parent.right; height:parent.height; width:2; color:(root.bar ? root.bar.barForeground : Commons.Color.accent); visible:!!root.dragging && !!root.destination && root.destination.index===cell.index }
         MouseArea {
           id:mouse; anchors.fill:parent; hoverEnabled:true; cursorShape:Qt.PointingHandCursor
+          acceptedButtons: Qt.MiddleButton
+          preventStealing: true
           property real start:0
-          onPressed:m=>{start=m.x; root.selected=cell.index; root.forceActiveFocus()}
+          onPressed:m=>{if(cell.header){m.accepted=false;return} start=m.x; root.selected=cell.index; root.forceActiveFocus()}
           onPositionChanged:m=>{
             if(pressed && !cell.header && (Math.abs(m.x-start)>5 || root.dragging)) {
               root.dragging=cell.win
@@ -193,7 +195,7 @@ BarWidget {
           }
           onReleased:m=>{
             if(root.dragging){var from=root.dragging; var to=root.destination ? root.destination.win:null; root.dragging=null;root.destination=null;root.reorder(from,to)}
-            else if(containsMouse) cell.triggerPress(Qt.LeftButton)
+
           }
           onCanceled:{root.dragging=null;root.destination=null}
           onEntered:if(root.bar) root.bar.showTooltip(cell,cell.header?strings.t("workspace").arg((cell.win.ws-1)%10+1):String(cell.win.title||cell.win.app||"").replace(/[<>&]/g," "))

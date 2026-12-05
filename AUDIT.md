@@ -8,7 +8,7 @@
 - Removed unused onscreen calculation, bounded display strings, guarded invalid geometry, clamped keyboard selection, added query timeout and pending refresh tracking.
 
 ## Release blockers
-- Physical drag/drop and keyboard interaction need live tests with the native bar's gesture interception; registration currently proves click routing only.
+- Left-button drag is intercepted by the native bar even with modifiers; omStrip now uses middle-button drag exclusively. Physical drag/drop and keyboard interaction still need live verification.
 - Verify multi-monitor and fullscreen behavior, large window counts, theme switching, and measured whole-shell CPU/RAM/GPU impact.
 - Verify ordering and destination after each compositor swap under concurrent window changes.
 - Marketplace submission requires public repo, root README/license/manifest, unique ID and fresh exact-commit security/compatibility scan and maintainer approval. See https://github.com/omacom/omarchy-plugin-marketplace/blob/main/SUBMISSION.md.
