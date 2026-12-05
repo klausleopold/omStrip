@@ -112,6 +112,17 @@ BarWidget {
         required property int index
         readonly property var win: root.cells[index] || ({})
         readonly property bool header: !win.address
+        property int heldButtons: Qt.NoButton
+        property bool interactive: true
+        property bool pressable: true
+        function triggerPress(button) {
+          if (button === Qt.LeftButton) {
+            root.selected=cell.index
+            root.activate(cell.win)
+          }
+        }
+        Component.onCompleted: if(root.bar && root.bar.registerClickTarget) root.bar.registerClickTarget(cell)
+        Component.onDestruction: if(root.bar && root.bar.unregisterClickTarget) root.bar.unregisterClickTarget(cell)
         readonly property bool current: win.ws===root.activeWs
         readonly property bool last: index===root.cells.length-1 || !root.cells[index+1].address
         width: header ? Math.round(root.slot*0.75) : root.slot
@@ -153,7 +164,7 @@ BarWidget {
           }
           onReleased:m=>{
             if(root.dragging){var from=root.dragging; var to=root.destination ? root.destination.win:null; root.dragging=null;root.destination=null;root.reorder(from,to)}
-            else if(containsMouse) root.activate(cell.win)
+            else if(containsMouse) cell.triggerPress(Qt.LeftButton)
           }
           onCanceled:{root.dragging=null;root.destination=null}
           onEntered:if(root.bar) root.bar.showTooltip(cell,cell.header?strings.t("workspace").arg((cell.win.ws-1)%10+1):String(cell.win.title||cell.win.app||"").replace(/[<>&]/g," "))
