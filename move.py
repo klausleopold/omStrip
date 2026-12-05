@@ -1,8 +1,8 @@
-"""Move a tiled window between workspaces or along a scrolling layout."""
+"""Move a window between workspaces or along a scrolling layout."""
 import json, subprocess, sys, re, time
 
 def query(workspace):
-    return sorted([w for w in json.loads(subprocess.check_output(['hyprctl','-j','clients'],timeout=3)) if w['workspace']['id']==workspace and w['mapped'] and not w['hidden'] and not w['floating']],key=lambda w:(w['at'][0],w['at'][1]))
+    return sorted([w for w in json.loads(subprocess.check_output(['hyprctl','-j','clients'],timeout=3)) if w['workspace']['id']==workspace and w['mapped'] and not w['hidden']],key=lambda w:(w['at'][0],w['at'][1],w['address']))
 
 def dispatch(expr):
     result=subprocess.check_output(['hyprctl','dispatch',expr],timeout=3,text=True).strip()
@@ -18,7 +18,10 @@ def move(source,target,origin,dest):
         dispatch(f'hl.dsp.window.move({{workspace = "{dest}", window = "address:{source}"}})')
         time.sleep(.2)
     if not target: return
-    ids=[w['address'] for w in query(dest)]
+    rows=query(dest)
+    # Floating windows have no scrolling slots to swap.
+    if any(w['floating'] for w in rows if w['address'] in (source,target)): return
+    ids=[w['address'] for w in rows if not w['floating']]
     start,end=ids.index(source),ids.index(target)
     dispatch(f'hl.dsp.focus({{window = "address:{source}"}})')
     for _ in range(abs(end-start)):

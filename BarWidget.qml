@@ -81,9 +81,9 @@ BarWidget {
         if(!root.monitor || root.dragging) return
         try {
           var m=root.monitor.lastIpcObject
-          var rows=JSON.parse(text).filter(w=>w.workspace.id>0 && w.mapped && !w.hidden && !w.floating && root.valid(w.address))
-          rows.sort((a,b)=>a.workspace.id-b.workspace.id || a.at[0]-b.at[0] || a.at[1]-b.at[1])
-          var next=rows.map(w=>({ws:w.workspace.id,address:w.address,app:w.class,title:w.title,active:w.focusHistoryID===0,onscreen:w.workspace.id!==root.activeWs || !m || (w.at[0]+w.size[0]>m.x && w.at[0]<m.x+m.width/m.scale)}))
+          var rows=JSON.parse(text).filter(w=>w.workspace.id>0 && w.mapped && !w.hidden && root.valid(w.address))
+          rows.sort((a,b)=>a.workspace.id-b.workspace.id || a.at[0]-b.at[0] || a.at[1]-b.at[1] || a.address.localeCompare(b.address))
+          var next=rows.map(w=>({ws:w.workspace.id,address:w.address,floating:!!w.floating,app:w.class,title:w.title,active:w.focusHistoryID===0,onscreen:w.workspace.id!==root.activeWs || !m || (w.at[0]+w.size[0]>m.x && w.at[0]<m.x+m.width/m.scale)}))
           if(JSON.stringify(next)!==JSON.stringify(root.windows)) root.windows=next
         } catch(e) { console.warn("omStrip: "+e) }
       }
