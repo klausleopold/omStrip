@@ -148,7 +148,7 @@ BarWidget {
           anchors.centerIn:parent; visible:!cell.header; width:root.slot*0.72; height:width
           source: cell.header ? "" : (function(){var e=DesktopEntries.heuristicLookup(cell.win.app || ""); return Quickshell.iconPath(e ? e.icon : cell.win.app || "application-x-executable","application-x-executable")})()
           opacity: mouse.containsMouse || (cell.current && cell.win.active) ? 1
-            : !cell.current ? 0.25 : cell.win.onscreen ? 0.75 : 0.35
+            : cell.current ? 0.75 : 0.50
           fillMode:Image.PreserveAspectFit
           sourceSize.width: Math.round(width * Screen.devicePixelRatio)
           sourceSize.height: Math.round(height * Screen.devicePixelRatio)
