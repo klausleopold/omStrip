@@ -19,3 +19,5 @@
 - Live post-optimization 30-second sample (six 5-second windows): whole-shell mean CPU 1.6%, peak 6.8%, PSS 224.2 MiB. Earlier 10-second baseline 0.5% CPU, 243.5 MiB PSS; optimized 1.1%, 218.1 MiB. Different process lifetimes and workload prevent causal CPU/RAM claims.
 - GPU utilization counters unavailable on this virtual GPU. Only one monitor attached; multi-monitor remains unverified.
 - Manifest version 1.0.0 prepared, changelog and preview added. Not a published release.
+
+- Native plugin manager removal and fresh installation from the private GitHub repository verified on Omarchy 4.6.0rc3-1. Removed original local install, checked directory absent, installed commit 927eb4a1f83fbc9b9e01233d82f1812d322b8bcf, validated manifest 1.0.0, enabled after omarchy.menu, restarted shell and inspected live bar screenshot. Original placement restored; private authentication required until publication.
