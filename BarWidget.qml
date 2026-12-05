@@ -41,16 +41,28 @@ BarWidget {
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   FileView {
     path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME")+"/.local/state")+"/omarchy/monitors/workspaces"
-    watchChanges: true; printErrors: false
+    watchChanges: true; printErrors: false; preload: true
     onFileChanged: reload()
     onLoaded: {
-      var next={}
-      for(var line of text().split("\n")) { var f=line.split("\t"); if(f[1]) next[f[1]]=Number(f[0]) }
+      var next=Object.create(null)
+      for(var line of text().split("\n")) { var f=line.split("\t"); if(f[1] && /^\d+$/.test(f[0])) next[f[1]]=Number(f[0]) }
       root.blocks=next
     }
   }
   function valid(a) { return /^0x[0-9a-f]+$/i.test(a) }
-  function refresh() { if (!query.running && !dragging && !mover.running) query.running=true }
+  property bool refreshPending: false
+  function refresh() {
+    refreshPending = true
+    if (!query.running && !dragging && !mover.running && visible) {
+      refreshPending = false
+      query.running = true
+      queryTimeout.restart()
+    }
+  }
+  onDraggingChanged: if (!dragging && refreshPending) settle.start()
+  onVisibleChanged: if (visible) settle.start()
+  onActiveWsChanged: settle.start()
+  onCellsChanged: selected = Math.max(0, Math.min(selected, cells.length - 1))
   function activate(cell) {
     if(!cell) return
     if(valid(cell.address)) Hyprland.dispatch('hl.dsp.focus({window = "address:'+cell.address+'"})')
@@ -61,7 +73,7 @@ BarWidget {
     }
   }
   function reorder(from,to) {
-    if(!from || !to || !valid(from.address) || from.address===to.address || mover.running) return
+    if(!from || !to || !valid(from.address) || from.address===to.address || mover.running || (from.ws===to.ws && (from.floating || to.floating || !to.address))) return
     mover.command=["python3",Qt.resolvedUrl("move.py").toString().replace(/^file:\/\//,""),from.address,to.address||"",String(from.ws),String(to.ws)]
     mover.running=true
   }
@@ -76,22 +88,26 @@ BarWidget {
   Process {
     id: query
     command: ["hyprctl","-j","clients"]
+    onExited: {
+      queryTimeout.stop()
+      if (root.refreshPending) settle.start()
+    }
     stdout: StdioCollector {
       onStreamFinished: {
         if(!root.monitor || root.dragging) return
         try {
-          var m=root.monitor.lastIpcObject
-          var rows=JSON.parse(text).filter(w=>w.workspace.id>0 && w.mapped && !w.hidden && root.valid(w.address))
+          var rows=JSON.parse(text).filter(w=>w && w.workspace && Number.isInteger(w.workspace.id) && w.workspace.id>0 && w.mapped && !w.hidden && root.valid(w.address) && Array.isArray(w.at) && Number.isFinite(w.at[0]) && Number.isFinite(w.at[1]))
           rows.sort((a,b)=>a.workspace.id-b.workspace.id || a.at[0]-b.at[0] || a.at[1]-b.at[1] || a.address.localeCompare(b.address))
-          var next=rows.map(w=>({ws:w.workspace.id,address:w.address,floating:!!w.floating,app:w.class,title:w.title,active:w.focusHistoryID===0,onscreen:w.workspace.id!==root.activeWs || !m || (w.at[0]+w.size[0]>m.x && w.at[0]<m.x+m.width/m.scale)}))
+          var next=rows.map(w=>({ws:w.workspace.id,address:w.address,floating:!!w.floating,app:String(w.class || "").slice(0,256),title:String(w.title || "").slice(0,512),active:w.focusHistoryID===0}))
           if(JSON.stringify(next)!==JSON.stringify(root.windows)) root.windows=next
         } catch(e) { console.warn("omStrip: "+e) }
       }
     }
   }
-  Connections { target: Hyprland; function onRawEvent(event) { settle.restart() } }
+  Connections { target: Hyprland; function onRawEvent(event) { settle.start() } }
+  Timer { id: queryTimeout; interval: 3000; onTriggered: query.running=false }
   Timer { id: settle; interval: 150; onTriggered: root.refresh() }
-  Timer { interval: 700; repeat:true; running:root.windows.length>1 && root.visible; onTriggered:root.refresh() }
+  Timer { interval: 5000; repeat:true; running:root.visible && root.setting("pollGeometry", true); onTriggered:root.refresh() }
   Component.onCompleted: refresh()
   Keys.onPressed: event=>{
     if(event.key===Qt.Key_Left || event.key===Qt.Key_Right) {
