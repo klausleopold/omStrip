@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -122,7 +123,7 @@ BarWidget {
           }
         }
         Component.onCompleted: if(root.bar && root.bar.registerClickTarget) root.bar.registerClickTarget(cell)
-        Component.onDestruction: if(root.bar && root.bar.unregisterClickTarget) root.bar.unregisterClickTarget(cell)
+        Component.onDestruction: if(root && root.bar && root.bar.unregisterClickTarget) root.bar.unregisterClickTarget(cell)
         readonly property bool current: win.ws===root.activeWs
         readonly property bool last: index===root.cells.length-1 || !root.cells[index+1].address
         width: header ? Math.round(root.slot*0.75) : root.slot
@@ -146,7 +147,19 @@ BarWidget {
         Image {
           anchors.centerIn:parent; visible:!cell.header; width:root.slot*0.72; height:width
           source: cell.header ? "" : (function(){var e=DesktopEntries.heuristicLookup(cell.win.app || ""); return Quickshell.iconPath(e ? e.icon : cell.win.app || "application-x-executable","application-x-executable")})()
-          opacity:cell.win.onscreen?1:0.38; fillMode:Image.PreserveAspectFit
+          opacity: mouse.containsMouse || (cell.current && cell.win.active) ? 1
+            : !cell.current ? 0.25 : cell.win.onscreen ? 0.75 : 0.35
+          fillMode:Image.PreserveAspectFit
+          sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+          sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+          layer.enabled: !cell.header
+          layer.effect: MultiEffect {
+            saturation: -1
+            colorization: 1
+            colorizationColor: root.bar ? root.bar.barForeground : Commons.Color.foreground
+            brightness: 0.12
+          }
+          Behavior on opacity { NumberAnimation { duration: Style.duration(140); easing.type: Easing.OutCubic } }
         }
         Rectangle { anchors.bottom:parent.bottom; anchors.bottomMargin:2; anchors.horizontalCenter:parent.horizontalCenter; width:parent.width*0.55; height:2; color:(root.bar ? root.bar.barForeground : Commons.Color.accent); visible:!!cell.win.active && cell.current }
         Rectangle { anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; height:parent.height*0.55; width:1; color:Qt.alpha((root.bar ? root.bar.barForeground : Commons.Color.foreground),0.25); visible:cell.last }
