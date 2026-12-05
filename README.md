@@ -5,4 +5,4 @@ Click a number to switch workspaces; click an icon to focus its window even on a
 
 Install by copying manifest.json, BarWidget.qml, move.py and i18n into ~/.config/omarchy/plugins/klaus.omstrip. Validate with omarchy plugin validate, put the widget after omarchy.menu, and disable omarchy.workspaces. Restart the shell to load changed QML. The strip queries local Hyprland window geometry every 700 ms while multiple windows exist; no network requests are made.
 
-The focused app uses its original icon colors at 100%; other icons are tinted with the live bar foreground: other windows on the active workspace 75%, other workspaces 50%; hover restores full opacity.
+All apps on the active workspace use original icon colors: focused 100%, others 75%. Other workspaces are tinted with the live bar foreground at 50%; hover restores full opacity.
