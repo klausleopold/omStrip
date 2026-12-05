@@ -152,7 +152,7 @@ BarWidget {
           fillMode:Image.PreserveAspectFit
           sourceSize.width: Math.round(width * Screen.devicePixelRatio)
           sourceSize.height: Math.round(height * Screen.devicePixelRatio)
-          layer.enabled: !cell.header
+          layer.enabled: !cell.header && !(cell.current && cell.win.active)
           layer.effect: MultiEffect {
             saturation: -1
             colorization: 1
