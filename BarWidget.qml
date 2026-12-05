@@ -14,8 +14,6 @@ BarWidget {
   readonly property int activeWs: monitor && monitor.activeWorkspace ? monitor.activeWorkspace.id : -1
   property var windows: []
   property var blocks: ({})
-  property var dragging: null
-  property var destination: null
   property int selected: 0
   readonly property int slot: Math.max(19, barSize-4)
   readonly property int block: monitor && blocks[monitor.name] !== undefined ? blocks[monitor.name] : Math.max(0,Math.floor((activeWs-1)/10))
@@ -53,13 +51,12 @@ BarWidget {
   property bool refreshPending: false
   function refresh() {
     refreshPending = true
-    if (!query.running && !dragging && !mover.running && visible) {
+    if (!query.running && !mover.running && visible) {
       refreshPending = false
       query.running = true
       queryTimeout.restart()
     }
   }
-  onDraggingChanged: if (!dragging && refreshPending) settle.start()
   onVisibleChanged: if (visible) settle.start()
   onActiveWsChanged: settle.start()
   onCellsChanged: selected = Math.max(0, Math.min(selected, cells.length - 1))
@@ -77,13 +74,6 @@ BarWidget {
     mover.command=["python3",Qt.resolvedUrl("move.py").toString().replace(/^file:\/\//,""),from.address,to.address||"",String(from.ws),String(to.ws)]
     mover.running=true
   }
-  function at(x,y) {
-    for(var i=0;i<repeater.count;i++) {
-      var item=repeater.itemAt(i)
-      if(item && x>=item.x && x<item.x+item.width && y>=0 && y<strip.height) return item
-    }
-    return null
-  }
   Process { id: mover; onExited: (code)=>{ if(code!==0) console.warn("omStrip move failed: "+code); settle.restart() } }
   Process {
     id: query
@@ -94,7 +84,7 @@ BarWidget {
     }
     stdout: StdioCollector {
       onStreamFinished: {
-        if(!root.monitor || root.dragging) return
+        if(!root.monitor) return
         try {
           var rows=JSON.parse(text).filter(w=>w && w.workspace && Number.isInteger(w.workspace.id) && w.workspace.id>0 && w.mapped && !w.hidden && root.valid(w.address) && Array.isArray(w.at) && Number.isFinite(w.at[0]) && Number.isFinite(w.at[1]))
           rows.sort((a,b)=>a.workspace.id-b.workspace.id || a.at[0]-b.at[0] || a.at[1]-b.at[1] || a.address.localeCompare(b.address))
@@ -115,14 +105,13 @@ BarWidget {
       if(event.modifiers & Qt.ShiftModifier) reorder(cells[selected],cells[to])
       selected=to; event.accepted=true
     } else if(event.key===Qt.Key_Return || event.key===Qt.Key_Space) { activate(cells[selected]); event.accepted=true }
-    else if(event.key===Qt.Key_Escape) { dragging=null; destination=null; focus=false; event.accepted=true }
+    else if(event.key===Qt.Key_Escape) { focus=false; event.accepted=true }
   }
   Row {
     id: strip
     anchors.verticalCenter: parent.verticalCenter
     spacing: 1
     Repeater {
-      id: repeater
       model: root.cells.length
       delegate: Item {
         id: cell
@@ -179,25 +168,9 @@ BarWidget {
         }
         Rectangle { anchors.bottom:parent.bottom; anchors.bottomMargin:2; anchors.horizontalCenter:parent.horizontalCenter; width:parent.width*0.55; height:2; color:(root.bar ? root.bar.barForeground : Commons.Color.accent); visible:!!cell.win.active && cell.current }
         Rectangle { anchors.right:parent.right; anchors.verticalCenter:parent.verticalCenter; height:parent.height*0.55; width:1; color:Qt.alpha((root.bar ? root.bar.barForeground : Commons.Color.foreground),0.25); visible:cell.last }
-        Rectangle { anchors.right:parent.right; height:parent.height; width:2; color:(root.bar ? root.bar.barForeground : Commons.Color.accent); visible:!!root.dragging && !!root.destination && root.destination.index===cell.index }
         MouseArea {
           id:mouse; anchors.fill:parent; hoverEnabled:true; cursorShape:Qt.PointingHandCursor
-          acceptedButtons: Qt.MiddleButton
-          preventStealing: true
-          property real start:0
-          onPressed:m=>{if(cell.header){m.accepted=false;return} start=m.x; root.selected=cell.index; root.forceActiveFocus()}
-          onPositionChanged:m=>{
-            if(pressed && !cell.header && (Math.abs(m.x-start)>5 || root.dragging)) {
-              root.dragging=cell.win
-              var p=mapToItem(strip,m.x,m.y)
-              root.destination=root.at(p.x,p.y)
-            }
-          }
-          onReleased:m=>{
-            if(root.dragging){var from=root.dragging; var to=root.destination ? root.destination.win:null; root.dragging=null;root.destination=null;root.reorder(from,to)}
-
-          }
-          onCanceled:{root.dragging=null;root.destination=null}
+          acceptedButtons: Qt.NoButton
           onEntered:if(root.bar) root.bar.showTooltip(cell,cell.header?strings.t("workspace").arg((cell.win.ws-1)%10+1):String(cell.win.title||cell.win.app||"").replace(/[<>&]/g," "))
           onExited:if(root.bar) root.bar.hideTooltip(cell)
           onWheel:w=>{var i=root.groups.indexOf(root.activeWs); var n=Math.max(0,Math.min(root.groups.length-1,i+(w.angleDelta.y<0?1:-1))); root.activate({ws:root.groups[n]});w.accepted=true}
